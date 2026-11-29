@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detectives de Valores</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --card: #ffffff;
+  --ink: #1e2a4a;
+  --soft: #6b7a99;
+  --line: #d8e2f5;
+  --ok: #22c55e;
+  --okbg: #dcfce7;
+  --no: #ef4444;
+  --nobg: #fee2e2;
+  --c-res: #3b82f6;
+  --c-emo: #a855f7;
+  --c-val: #f97316;
+  --c-sol: #06b6d4;
+  --c-emp: #ec4899;
+  --c-resp: #22c55e;
+  --c-eq: #eab308;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(99,102,241,.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(236,72,153,.10) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(234,179,8,.07) 0%, transparent 70%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 500 18px/1.6 'Nunito', system-ui, sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 24px max(16px, env(safe-area-inset-right, 16px)) 64px max(16px, env(safe-area-inset-left, 16px));
+}
+
+h1, h2, h3 {
+  font-family: 'Baloo 2', Nunito, system-ui, sans-serif;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+p { margin: .4em 0; }
+
+.sub {
+  color: var(--soft);
+  font-size: 1.05rem;
+}
+
+button { font: inherit; cursor: pointer; color: inherit; border: none; background: none; touch-action: manipulation; }
+
+:focus-visible {
+  outline: 3px solid var(--c-res);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ── Hero header ── */
+.hero {
+  text-align: center;
+  padding: 32px 0 24px;
+  animation: fadeDown .5s ease both;
+}
+
+.hero .icon-bg {
+  font-size: 4.5rem;
+  display: inline-block;
+  animation: bounce 2s infinite;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.18));
+}
+
+.hero h1 {
+  background: linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 8px 0 6px;
+}
+
+.hero .sub { font-size: 1.15rem; }
+
+/* ── Level buttons ── */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 18px 0 0;
+  animation: fadeUp .45s .08s ease both;
+}
+
+.level-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 268px;
+  background: var(--card);
+  border-radius: 26px;
+  padding: 24px 24px 22px;
+  text-align: left;
+  box-shadow: 0 8px 28px rgba(30,42,74,.08), 0 2px 6px rgba(30,42,74,.04);
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, border-color .2s;
+  overflow: hidden;
+  border: 2.5px solid var(--line);
+}
+
+.level-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .06;
+  background: linear-gradient(160deg, var(--accent) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.level-btn:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 16px 36px rgba(30,42,74,.14), 0 4px 12px rgba(30,42,74,.06);
+}
+
+.level-btn:active { transform: scale(.98); }
+
+.lv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.lv-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 99px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: .95rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 3px 10px rgba(0,0,0,.12);
+}
+
+.lv-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  flex-shrink: 0;
+  transition: transform .2s;
+}
+
+.level-btn:hover .lv-icon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.lv-body {
+  position: relative;
+  z-index: 1;
+}
+
+.level-btn .lv-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.55rem;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.level-btn .lv-desc {
+  font-size: 1rem;
+  color: var(--soft);
+  line-height: 1.45;
+}
+
+.lv-cta {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 4px 14px rgba(0,0,0,.14);
+  transition: transform .15s, filter .15s;
+}
+
+.level-btn:hover .lv-cta {
+  filter: brightness(1.06);
+  transform: translateX(3px);
+}
+
+/* ── Progress bar ── */
+.progress-wrap {
+  margin: 0 0 20px;
+  animation: fadeDown .4s ease both;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.progress-label {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+.progress-fraction {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.bar-track {
+  height: 14px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.08);
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #ec4899);
+  border-radius: 99px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.35) 0%, transparent 60%);
+  border-radius: 99px;
+}
+
+/* ── Scene card ── */
+.scene {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 22px 24px;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  box-shadow: 0 4px 20px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.04);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+  animation: fadeUp .4s ease both;
+}
+
+.scene-label {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: .88rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 10px;
+}
+
+.question-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  margin-bottom: 14px;
+  color: var(--ink);
+  animation: fadeUp .4s .1s ease both;
+}
+
+/* ── Option buttons ── */
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  animation: fadeUp .4s .15s ease both;
+}
+
+.opt {
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 800;
+  font-size: 1.05rem;
+  transition: transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.opt::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6px;
+  background: var(--c);
+  border-radius: 2px 0 0 2px;
+  transition: width .2s;
+}
+
+.opt .opt-emoji {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.opt:not(:disabled):hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 8px 24px rgba(0,0,0,.1);
+  border-color: var(--c);
+}
+
+.opt:not(:disabled):hover::before {
+  width: 10px;
+}
+
+.opt:not(:disabled):active {
+  transform: scale(.97);
+}
+
+.opt:disabled { cursor: default; }
+
+.opt.right {
+  background: var(--okbg);
+  border-color: var(--ok);
+  animation: popRight .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.opt.right::before { background: var(--ok); width: 6px; }
+
+.opt.wrong {
+  background: var(--nobg);
+  border-color: var(--no);
+  animation: shake .4s ease both;
+}
+
+.opt.wrong::before { background: var(--no); width: 6px; }
+
+/* ── Feedback ── */
+#fb {
+  animation: fadeUp .35s ease both;
+}
+
+.fb {
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  border: 2.5px solid;
+}
+
+.fb.good {
+  background: var(--okbg);
+  border-color: var(--ok);
+}
+
+.fb.bad {
+  background: var(--nobg);
+  border-color: var(--no);
+}
+
+.fb h3 { margin-bottom: 6px; font-size: 1.3rem; }
+
+/* ── Buttons ── */
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+}
+
+.btn {
+  font-family: 'Baloo 2', Nunito, sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  border-radius: 16px;
+  padding: 14px 28px;
+  transition: transform .15s, box-shadow .15s;
+  border: none;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(99,102,241,.4);
+}
+
+.btn.primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(99,102,241,.5);
+}
+
+.btn.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 2.5px solid var(--line);
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+.btn.secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.1);
+  border-color: #a5b4fc;
+}
+
+.btn:active { transform: scale(.96); }
+
+/* ── End screen ── */
+.end-hero {
+  text-align: center;
+  padding: 16px 0 24px;
+  animation: fadeDown .5s ease both;
+}
+
+.end-hero h1 {
+  background: linear-gradient(135deg, #22c55e, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  color: #fff;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  border-radius: 99px;
+  padding: 10px 28px;
+  margin: 12px 0;
+  box-shadow: 0 4px 20px rgba(99,102,241,.4);
+}
+
+/* ── Badges ── */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.07);
+  border: 2.5px solid transparent;
+  transition: transform .2s;
+}
+
+.badge.earned {
+  border-color: var(--c);
+  animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.badge.earned:hover { transform: scale(1.03); }
+
+.badge.off {
+  opacity: .4;
+  filter: grayscale(.8);
+}
+
+.badge .badge-emoji { font-size: 2rem; }
+
+.badge .badge-info { flex: 1; min-width: 0; }
+
+.badge .badge-name {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: .95rem;
+  line-height: 1.2;
+}
+
+.stars {
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  color: #f59e0b;
+}
+
+/* ── Review cards ── */
+.rev {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-top: 10px;
+  border-left: 6px solid var(--no);
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+
+/* ── Animations ── */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popRight {
+  0%  { transform: scale(.95); }
+  60% { transform: scale(1.04); }
+  100%{ transform: scale(1); }
+}
+
+@keyframes shake {
+  0%,100%{ transform: translateX(0); }
+  20%    { transform: translateX(-6px); }
+  40%    { transform: translateX(6px); }
+  60%    { transform: translateX(-4px); }
+  80%    { transform: translateX(4px); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bounce {
+  0%,100%{ transform: translateY(0); }
+  50%    { transform: translateY(-10px); }
+}
+
+@keyframes confettiDrop {
+  from { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+  to   { opacity: 0; transform: translateY(80px) rotate(360deg); }
+}
+
+.confetti-piece {
+  position: fixed;
+  font-size: 1.5rem;
+  pointer-events: none;
+  animation: confettiDrop 1.4s ease-out both;
+  z-index: 999;
+}
+
+.hide { display: none; }
+
+/* ── Responsive: Tablets y Celulares ── */
+@media (hover: none) {
+  .level-btn:hover,
+  .level-btn:hover .lv-icon,
+  .level-btn:hover .lv-cta,
+  .opt:not(:disabled):hover,
+  .btn.primary:hover,
+  .btn.secondary:hover,
+  .badge.earned:hover {
+    transform: none;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+  main {
+    max-width: 740px;
+    padding: 28px 24px 64px;
+  }
+  .level-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .opts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .opt {
+    min-height: 60px;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 16px;
+    background-attachment: scroll;
+  }
+  main {
+    padding: 16px 14px 48px;
+  }
+  .hero {
+    padding: 16px 0 18px;
+  }
+  .hero .icon-bg {
+    font-size: 3.4rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+  .hero .sub {
+    font-size: 1rem;
+  }
+  .level-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 12px 0 0;
+  }
+  .level-btn {
+    min-height: auto;
+    padding: 20px 18px;
+    border-radius: 22px;
+    gap: 14px;
+  }
+  .lv-icon {
+    width: 54px;
+    height: 54px;
+    font-size: 1.9rem;
+    border-radius: 16px;
+  }
+  .level-btn .lv-title {
+    font-size: 1.35rem;
+  }
+  .lv-cta {
+    width: 100%;
+    padding: 12px 18px;
+  }
+  .scene {
+    padding: 18px 16px;
+    font-size: 1.06rem;
+    border-radius: 18px;
+    margin-bottom: 16px;
+  }
+  .question-title {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+  }
+  .opts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .opt {
+    padding: 14px 16px;
+    min-height: 54px;
+    font-size: 1rem;
+    border-radius: 16px;
+  }
+  .fb {
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .fb h3 {
+    font-size: 1.15rem;
+  }
+  .row {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row .btn {
+    width: 100%;
+    text-align: center;
+    padding: 14px 20px;
+  }
+  .score-pill {
+    font-size: 1.25rem;
+    padding: 8px 22px;
+  }
+  .badge-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .badge {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+  .badge .badge-emoji {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .badge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const V = {
+  res:  {n:"Resiliencia",         e:"🌱", c:"var(--c-res)", d:"Es levantarte y volver a intentarlo después de una dificultad, un error o una derrota.",                                                             q:"¿Algo salió mal y la persona siguió adelante?",        ej:"Perdí el examen, pero estudié distinto y lo intenté de nuevo."},
+  emo:  {n:"Gestión de emociones",e:"🌡️", c:"var(--c-emo)", d:"Es notar lo que sientes en un conflicto (enojo, frustración) y calmarte antes de actuar: respirar, pausar, hablar con palabras.",                 q:"¿La persona sintió algo fuerte y se calmó antes de reaccionar?", ej:"Estaba furioso, respiré hondo y expliqué qué me molestó."},
+  val:  {n:"Valentía",            e:"🦁", c:"var(--c-val)", d:"Es hacer lo correcto o enfrentar algo difícil aunque tengas miedo.",                                                                                q:"¿Había miedo o presión, y aun así la persona actuó?",  ej:"Tenía vergüenza, pero defendí a mi compañero."},
+  sol:  {n:"Resolución de problemas",e:"🧩",c:"var(--c-sol)",d:"Es pensar con calma en el problema, imaginar varias soluciones, elegir la mejor y probarla.",                                                      q:"¿La persona buscó ideas o un plan para arreglar el problema?", ej:"Hicimos una lista de turnos para compartir el balón."},
+  emp:  {n:"Empatía",             e:"💞", c:"var(--c-emp)", d:"Es ponerte en el lugar del otro, entender cómo se siente y mostrar que te importa.",                                                               q:"¿La persona se fijó en lo que sentía otro y respondió con cuidado?", ej:"Vi que mi amiga estaba triste y me senté a escucharla."},
+  resp: {n:"Responsabilidad",     e:"✅", c:"var(--c-resp)", d:"Es hacerte cargo de tus actos y deberes: cumplir, reconocer errores y arreglar lo que causaste.",                                                  q:"¿La persona cumplió con algo o reconoció y reparó lo que hizo?", ej:"Rompí algo, lo dije y ayudé a repararlo."},
+  eq:   {n:"Equidad de género",   e:"⚖️", c:"var(--c-eq)",  d:"Es tratar a niñas y niños con el mismo respeto y las mismas oportunidades. Nada es solo “de niñas” o solo “de niños”: cada quien puede jugar, estudiar, liderar y ayudar en casa.", q:"", ej:"Invité a una niña a jugar fútbol y a un niño a bailar, porque todos pueden hacer lo que les gusta."}
+};
+const K = Object.keys(V);
+const S = [
+  {t:"Sofía perdió la final del torneo de baloncesto aunque se había esforzado mucho. Al día siguiente llegó temprano a entrenar y dijo: “Vamos a practicar los tiros libres”.",a:"res",cl:"perdió… al día siguiente volvió a entrenar",w:"Una derrota no la detuvo. Se levantó y siguió intentándolo: eso es resiliencia."},
+  {t:"A Mateo le salió mal el experimento de ciencias por tercera vez. Suspiró, revisó sus notas, cambió un paso y lo intentó otra vez.",a:"res",cl:"falló tres veces y lo intentó otra vez",w:"No se rindió después de fallar. Aprendió del error y siguió: resiliencia."},
+  {t:"Lucas estaba muy enojado porque sus compañeros no le prestaron el balón. Sentía que le ardía la cara. Respiró hondo, contó hasta diez y luego dijo: “Me enojé porque quería jugar”.",a:"emo",cl:"respiró, contó hasta diez y habló",w:"Notó su enojo, se calmó antes de gritar y lo explicó con palabras: gestión de emociones."},
+  {t:"Valeria y su prima discutieron por un juego. Valeria sintió ganas de gritar, pero dijo: “Necesito un momento para calmarme”, y se fue a tomar agua. Después volvió a hablar.",a:"emo",cl:"pidió un momento para calmarse",w:"Pausó el conflicto para que el enojo bajara y luego volvió a hablar con calma: gestión de emociones."},
+  {t:"Daniel vio que unos niños mayores molestaban a un compañero más pequeño. Le temblaban las piernas, pero se acercó y dijo con voz firme: “Déjenlo en paz”.",a:"val",cl:"le temblaban las piernas, pero se acercó",w:"Sintió miedo y aun así hizo lo correcto. Eso es valentía.",o:"emp"},
+  {t:"Camila nunca había hablado frente a toda la clase y le daba mucha vergüenza. Aun así, levantó la mano y presentó su proyecto.",a:"val",cl:"le daba vergüenza, pero lo hizo",w:"Enfrentó su miedo en vez de evitarlo: valentía."},
+  {t:"Dos equipos querían usar la cancha a la hora del recreo. Ian propuso: “Hagamos turnos de 10 minutos, y mañana empieza el otro equipo”. Todos aceptaron.",a:"sol",cl:"propuso un plan con turnos",w:"Pensó en una solución que dejó contentos a ambos equipos: resolución de problemas."},
+  {t:"A Renata se le perdió el cuaderno de tareas. Pensó: “¿Dónde lo vi por última vez?”. Revisó su mochila, preguntó en el salón y pidió prestadas las fotos de la tarea a un compañero.",a:"sol",cl:"pensó dónde buscar y probó varias ideas",w:"Hizo un plan con varios pasos para arreglar el problema: resolución de problemas."},
+  {t:"Ana vio que Paula estaba sola en el recreo con los ojos rojos. Se sentó a su lado y le preguntó: “¿Quieres contarme qué pasó? Aquí estoy”.",a:"emp",cl:"notó los ojos rojos y se sentó a su lado",w:"Se fijó en cómo se sentía Paula y respondió con cariño: empatía."},
+  {t:"Hugo vio que su amigo no quería jugar porque le habían dicho que corría lento. Hugo pensó: “Yo también me sentiría mal”, y le dijo: “A mí me encanta jugar contigo”.",a:"emp",cl:"“Yo también me sentiría mal”",w:"Se puso en el lugar de su amigo: empatía."},
+  {t:"Tomás rompió sin querer el dibujo de su compañero. Fue a decirle lo que pasó y le ofreció ayudarle a hacer uno nuevo ese mismo día.",a:"resp",cl:"dijo lo que pasó y ofreció arreglarlo",w:"Reconoció su error y se hizo cargo de repararlo: responsabilidad.",o:"emp"},
+  {t:"Era el turno de Marta de dar de comer a la mascota del salón. Nadie se lo recordó, pero ella lo hizo antes de salir al recreo.",a:"resp",cl:"cumplió su tarea sin que se lo recordaran",w:"Cumplió con lo que le tocaba sin que nadie la vigilara: responsabilidad."},
+  {t:"En el recreo, algunos dijeron que Lía no podía jugar fútbol “porque es juego de niños”. Pablo respondió: “Todos pueden jugar; entra quien quiera”. La incluyeron en un equipo.",a:"eq",w:"Pablo defendió que niñas y niños tienen el mismo derecho a jugar lo que les gusta: equidad de género.",o:"val"},
+  {t:"Sara quería ser la capitana del equipo de ciencias. Unos dijeron que los niños son mejores en ciencias. La maestra propuso: “Elegiremos a quien tenga el mejor plan, sin importar si es niña o niño”.",a:"eq",w:"La capitanía se decidió por las ideas y no por el género. Eso es equidad de género."},
+  {t:"A Diego le encanta el ballet y unos compañeros se rieron. Su amigo Iván les dijo: “El baile es para quien lo disfruta”, y fue a verlo a su presentación.",a:"eq",w:"Iván no aceptó la idea de que el baile es solo “de niñas”: equidad de género.",o:"emp"},
+  {t:"En casa de Nico y su hermana Dani, ambos ponen la mesa, lavan los platos y sacan la basura por turnos. Nadie dice que una tarea sea de niño o de niña.",a:"eq",w:"Las tareas se reparten por igual entre hermano y hermana: equidad de género.",o:"resp"},
+  {t:"Emilia se cayó en su primer intento de andar en bici y se raspó la rodilla. Se limpió, volvió a subirse y dijo: “Ahora con menos ayuda”.",a:"res",w:"Después de caerse volvió a intentarlo: resiliencia."},
+  {t:"Joaquín no quedó en la banda de la escuela. Pidió consejos, practicó todas las semanas y se anotó para la siguiente audición.",a:"res",w:"No se rindió por no ser elegido; practicó para mejorar: resiliencia."},
+  {t:"Bruno perdió en su videojuego y sintió ganas de aventar el control. Lo dejó en la mesa, tomó agua y luego dijo: “Me frustré. ¿Jugamos otra?”.",a:"emo",w:"Reconoció su frustración y se calmó antes de actuar: gestión de emociones."},
+  {t:"Lola fue acusada injustamente de romper un lápiz. Se puso roja de enojo, respiró profundo y dijo: “No fui yo. Déjame explicarte”.",a:"emo",w:"Controló su enojo y habló con calma en vez de gritar: gestión de emociones."},
+  {t:"Unos amigos retaron a Samuel a saltar de un muro muy alto. Todos se burlaron cuando dijo que no, pero él les respondió: “No lo haré, es peligroso”.",a:"val",w:"Dijo no aunque se burlaran de él: valentía."},
+  {t:"Nora llegó a una escuela nueva y no conocía a nadie. Con el corazón acelerado, se acercó a un grupo y preguntó: “¿Puedo jugar con ustedes?”.",a:"val",w:"Enfrentó su miedo a lo nuevo y dio el primer paso: valentía."},
+  {t:"El grupo de Carla necesitaba dinero para la excursión. Carla propuso hacer una lluvia de ideas, votaron las mejores y eligieron vender galletas. Armaron un plan con tareas para cada uno.",a:"sol",w:"Pensaron varias ideas, eligieron una y la organizaron: resolución de problemas."},
+  {t:"Dos niños querían el mismo libro de la biblioteca. Pedro sugirió: “Leámoslo por turnos: tres días cada uno”. Ambos aceptaron.",a:"sol",w:"Pedro encontró una solución en la que ambos ganaban: resolución de problemas."},
+  {t:"Julia vio que Omar, un compañero nuevo, no entendía las reglas del juego y estaba callado. Se acercó, le explicó con paciencia y le preguntó cómo se sentía.",a:"emp",w:"Se dio cuenta de cómo estaba Omar y lo ayudó con cariño: empatía."},
+  {t:"Rosa notó que su amigo estaba muy callado porque no lo invitaron a una fiesta. Pensó: “Debe sentirse excluido”. Lo invitó a su casa a ver una película.",a:"emp",w:"Imaginó lo que sentía su amigo y respondió con cuidado: empatía."},
+  {t:"Leo olvidó su tarea. En lugar de inventar una excusa, le dijo a la maestra: “Se me olvidó, fue mi error. La entrego mañana”. Y la entregó.",a:"resp",w:"Reconoció su error y cumplió después: responsabilidad."},
+  {t:"Gaby derramó pintura en el piso del salón. Avisó enseguida y ayudó al conserje a limpiarlo.",a:"resp",w:"Se hizo cargo de lo que causó y ayudó a repararlo: responsabilidad."}
+];
+
+const D2 = {
+  res: "Es la fuerza para recuperarte cuando algo sale mal, aprender del error y no rendirte.",
+  emo: "Es controlar lo que sientes durante un conflicto, para no actuar con gritos o golpes y poder hablar con calma.",
+  val: "Es atreverte a hacer algo difícil o correcto, aunque sientas miedo o vergüenza.",
+  sol: "Es buscar varias ideas para un problema, elegir la mejor y ponerla en práctica.",
+  emp: "Es entender lo que siente otra persona, imaginar cómo te sentirías tú y tratarla con cuidado.",
+  eq:  "Es dar las mismas oportunidades y el mismo respeto a niñas y niños, sin estereotipos.",
+  resp:"Es cumplir con tus deberes y reconocer tus errores, haciendo lo posible por repararlos."
+};
+
+const app = document.getElementById("app");
+let order = [], i = 0, res = [], picked = null, lv = 2;
+
+const shuffle = a => { a = a.slice(); for (let j = a.length-1; j > 0; j--) { const k = Math.floor(Math.random()*(j+1)); [a[j],a[k]]=[a[k],a[j]]; } return a; };
+
+function spawnConfetti() {
+  const emojis = ["🎉","⭐","✨","🌟","🎊","💫","🏆"];
+  for (let c = 0; c < 18; c++) {
+    setTimeout(() => {
+      const el = document.createElement("span");
+      el.className = "confetti-piece";
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.cssText = `left:${Math.random()*95}vw;top:${10+Math.random()*20}vh;animation-delay:${Math.random()*.5}s;font-size:${1.2+Math.random()*1.2}rem`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, c * 60);
+  }
+}
+
+function home() {
+  app.innerHTML = `
+    <div class="hero">
+      <span class="icon-bg">🔍</span>
+      <h1>Detectives de Valores</h1>
+      <p class="sub">Elige un nivel y aprende a reconocer los valores en la vida diaria</p>
+    </div>
+
+    <div class="level-grid">
+      <button class="level-btn" id="l1" style="--accent:var(--c-res)">
+        <div class="lv-top">
+          <span class="lv-pill">Nivel 1</span>
+          <span class="lv-icon">📖</span>
+        </div>
+        <div class="lv-body">
+          <div class="lv-title">¿Qué valor es?</div>
+          <div class="lv-desc">Lee la definición y elige el nombre del valor correcto.</div>
+        </div>
+        <span class="lv-cta">Jugar ahora →</span>
+      </button>
+      <button class="level-btn" id="l2" style="--accent:var(--c-emp)">
+        <div class="lv-top">
+          <span class="lv-pill">Nivel 2</span>
+          <span class="lv-icon">🕵️</span>
+        </div>
+        <div class="lv-body">
+          <div class="lv-title">Casos reales</div>
+          <div class="lv-desc">Lee la historia y descubre qué valor está mostrando.</div>
+        </div>
+        <span class="lv-cta">Jugar ahora →</span>
+      </button>
+    </div>
+  `;
+  document.getElementById("l1").onclick = () => start(1);
+  document.getElementById("l2").onclick = () => start(2);
+}
+
+function start(l) {
+  lv = l || lv;
+  order = shuffle(lv === 1
+    ? K.flatMap(k => [{t:V[k].d, a:k, w:"Ejemplo: "+V[k].ej}, {t:D2[k], a:k, w:"Ejemplo: "+V[k].ej}])
+    : S
+  );
+  i = 0; res = [];
+  show();
+}
+
+function show() {
+  picked = null;
+  const s = order[i];
+  const pct = Math.round(i / order.length * 100);
+
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span class="progress-label">${lv===1?"Pregunta":"Caso"} ${i+1} de ${order.length} · Nivel ${lv}</span>
+        <span class="progress-fraction">${pct}%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-label">${lv===1?"📖 Definición":"📋 Historia"}</div>
+      ${s.t}
+    </div>
+
+    <div class="question-title">${lv===1?"¿Qué valor es este?":"¿Qué valor está mostrando?"}</div>
+
+    <div class="opts">
+      ${K.map(k=>`<button class="opt" style="--c:${V[k].c}" data-k="${k}">
+        <span class="opt-emoji">${V[k].e}</span>
+        <span>${V[k].n}</span>
+      </button>`).join("")}
+    </div>
+    <div id="fb" aria-live="polite"></div>
+  `;
+
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(b.dataset.k));
+}
+
+function answer(k) {
+  if (picked) return;
+  picked = k;
+  const s = order[i];
+  const ok = k === s.a, alt = !ok && k === s.o;
+  const good = ok || alt;
+  res.push({s, k, good});
+
+  app.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.k === s.a)      b.classList.add("right");
+    else if (b.dataset.k === k)   b.classList.add("wrong");
+  });
+
+  let h;
+  if (ok)       h = `<h3>🎉 ¡Correcto: ${V[s.a].n}!</h3><p>${s.w}</p>`;
+  else if (alt) h = `<h3>👏 ¡También vale: ${V[k].n}!</h3><p>Esta historia muestra dos valores. El principal es <b>${V[s.a].n}</b>.</p><p>${s.w}</p>`;
+  else          h = `<h3>🤔 Casi. Elegiste ${V[k].n}</h3><p><b>${V[k].n}</b> es: ${V[k].d}</p><p>Pero la respuesta correcta es <b>${V[s.a].n}</b>.</p><p>${s.w}</p>`;
+
+  document.getElementById("fb").innerHTML = `
+    <div class="fb ${good?"good":"bad"}">${h}</div>
+    <div class="row">
+      <button class="btn primary" id="next">${i+1 < order.length ? "Siguiente →" : "🏆 Ver mis insignias"}</button>
+    </div>
+  `;
+
+  if (good) spawnConfetti();
+
+  const n = document.getElementById("next");
+  n.focus();
+  n.onclick = () => { i++; i < order.length ? show() : end(); };
+}
+
+function end() {
+  const pts = res.filter(r => r.good).length;
+  const per = k => res.filter(r => r.s.a === k && r.good).length;
+  const tot = k => order.filter(s => s.a === k).length;
+  const miss = res.filter(r => !r.good);
+  const perfect = pts === order.length;
+
+  if (perfect) spawnConfetti();
+
+  app.innerHTML = `
+    <div class="end-hero">
+      <div style="font-size:4rem;margin-bottom:8px">${perfect?"🏆":"🎯"}</div>
+      <h1>¡Nivel ${lv} completado!</h1>
+      <div class="score-pill">⭐ ${pts} de ${order.length} ${perfect?"· ¡Perfecto!":""}</div>
+      ${perfect ? `<p style="font-size:1.1rem;margin-top:8px">¡No fallaste ninguno! Eres un gran detective. 🕵️</p>` : ""}
+    </div>
+
+    <h2 style="margin-bottom:14px">Tus insignias</h2>
+    <div class="badge-grid">
+      ${K.map(k => {
+        const p = per(k), t = tot(k);
+        const earned = t > 0 && p === t;
+        return `<div class="badge ${earned?"earned":"off"}" style="--c:${V[k].c};animation-delay:${K.indexOf(k)*80}ms">
+          <span class="badge-emoji">${V[k].e}</span>
+          <div class="badge-info">
+            <div class="badge-name">${V[k].n}</div>
+            <div class="stars" aria-label="${p} de ${t}">${"★".repeat(p)}${"☆".repeat(t-p)}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    ${miss.length ? `
+      <h2 style="margin-top:24px;margin-bottom:10px">Para repasar 📚</h2>
+      ${miss.map(r => `<div class="rev">
+        <p style="margin-bottom:6px">${r.s.t}</p>
+        <p><b>Respuesta:</b> ${V[r.s.a].e} ${V[r.s.a].n}.</p>
+      </div>`).join("")}
+    ` : ""}
+
+    <div class="row" style="margin-top:24px">
+      ${lv===1 ? `<button class="btn primary" id="n2">Ir al Nivel 2 →</button>` : ""}
+      <button class="btn secondary" id="again">🔄 Repetir nivel</button>
+      <button class="btn secondary" id="hm">🏠 Menú</button>
+    </div>
+  `;
+
+  document.getElementById("again").onclick = () => start();
+  document.getElementById("hm").onclick = home;
+  const n2 = document.getElementById("n2");
+  if (n2) n2.onclick = () => start(2);
+}
+
+home();
+</script>
+</body>
+</html>
