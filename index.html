@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Detectives de Textos — Juego Educativo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,15 +35,36 @@
             padding: 0
         }
 
+        img,
+        svg,
+        canvas {
+            max-width: 100%
+        }
+
+        button {
+            touch-action: manipulation
+        }
+
+        .question-text,
+        .feedback-msg,
+        .subtitle,
+        .level-card h2,
+        .level-card p {
+            overflow-wrap: break-word
+        }
+
         body {
             font-family: 'Nunito', system-ui, sans-serif;
             color: var(--ink);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
             background:
                 radial-gradient(circle at 15% 10%, #7c5cff 0, transparent 40%),
                 radial-gradient(circle at 90% 20%, #ff6bcb 0, transparent 35%),
@@ -84,7 +105,7 @@
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 760px;
+            max-width: min(760px, 100%);
             background: var(--card);
             border-radius: 32px;
             box-shadow: 0 25px 60px rgba(20, 10, 60, .45);
@@ -185,7 +206,7 @@
 
         h1 {
             font-family: 'Fredoka', sans-serif;
-            font-size: 2.4rem;
+            font-size: clamp(1.65rem, 6vw + .4rem, 2.4rem);
             line-height: 1.1;
             margin: 6px 0 8px;
             background: linear-gradient(90deg, var(--c-narrativo), var(--c-dialogado), var(--c-descriptivo));
@@ -235,8 +256,10 @@
             box-shadow: 0 7px 0 #be185d
         }
 
-        .level-card:hover {
-            transform: translateY(-4px)
+        @media(hover:hover) {
+            .level-card:hover {
+                transform: translateY(-4px)
+            }
         }
 
         .level-card:active {
@@ -427,7 +450,7 @@
         }
 
         .question-text {
-            font-size: 1.2rem;
+            font-size: clamp(1rem, 2.6vw + .55rem, 1.25rem);
             line-height: 1.7;
             font-weight: 700;
             text-align: center;
@@ -481,10 +504,12 @@
             font-size: 1.5rem
         }
 
-        .option-btn:hover:not(:disabled) {
-            background: var(--c);
-            color: #fff;
-            transform: translateY(-3px)
+        @media(hover:hover) {
+            .option-btn:hover:not(:disabled) {
+                background: var(--c);
+                color: #fff;
+                transform: translateY(-3px)
+            }
         }
 
         .option-btn:active:not(:disabled) {
@@ -851,6 +876,467 @@
             pointer-events: none;
             z-index: 50
         }
+
+        /* Nivel 3: relacionar columnas */
+        .level-card.lvl3 {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            box-shadow: 0 7px 0 #0f766e;
+            grid-column: 1/-1
+        }
+
+        .level-card.lvl3:active {
+            box-shadow: 0 3px 0 rgba(0, 0, 0, .3)
+        }
+
+        .match-board {
+            display: grid;
+            grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+            gap: 14px;
+            margin-bottom: 4px
+        }
+
+        .match-col {
+            display: grid;
+            grid-auto-rows: 1fr;
+            gap: 10px;
+            align-content: start
+        }
+
+        .m-item {
+            --c: #6366f1;
+            position: relative;
+            min-height: 66px;
+            background: #fff;
+            border: 3px solid var(--c);
+            border-bottom-width: 6px;
+            border-radius: 16px;
+            padding: 10px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            transition: .15s;
+            overflow-wrap: anywhere
+        }
+
+        .m-type {
+            justify-content: center;
+            color: var(--c);
+            font: 600 1.08rem 'Fredoka', sans-serif
+        }
+
+        .m-type .ico {
+            font-size: 1.4rem
+        }
+
+        .m-def {
+            --c: #8b8fb8;
+            border-color: #cfd3fb;
+            font: 700 .95rem/1.35 'Nunito', sans-serif;
+            color: var(--ink)
+        }
+
+        @media(hover:hover) {
+            .m-item:hover:not(:disabled) {
+                transform: translateY(-2px)
+            }
+        }
+
+        .m-type.sel {
+            background: var(--c);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, .3)
+        }
+
+        .m-def.sel {
+            background: #eef0ff;
+            border-color: #6366f1;
+            transform: translateY(-3px);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, .3)
+        }
+
+        .m-item.matched {
+            cursor: default;
+            background: var(--c);
+            color: #fff;
+            border-color: rgba(0, 0, 0, .22);
+            animation: pop .4s;
+            transform: none;
+            box-shadow: none
+        }
+
+        .m-item.bad {
+            animation: shake .4s;
+            border-color: var(--bad);
+            background: var(--bad-bg);
+            color: #7f1d1d
+        }
+
+        .m-item:disabled {
+            opacity: 1
+        }
+
+        @media(max-width:560px) {
+            .match-board {
+                gap: 8px
+            }
+
+            .match-col {
+                gap: 8px
+            }
+
+            .m-item {
+                min-height: 62px;
+                padding: 8px 8px;
+                border-radius: 14px
+            }
+
+            .m-type {
+                flex-direction: column;
+                gap: 2px;
+                text-align: center;
+                font-size: .86rem
+            }
+
+            .m-type .ico {
+                font-size: 1.3rem
+            }
+
+            .m-def {
+                font-size: .8rem;
+                line-height: 1.3
+            }
+        }
+
+        @media(max-width:360px) {
+            .m-def {
+                font-size: .74rem
+            }
+
+            .m-type {
+                font-size: .78rem
+            }
+        }
+
+        /* ================= RESPONSIVE ================= */
+        /* Tablets (601–900px) */
+        @media(min-width:601px) and (max-width:900px) {
+            .app {
+                max-width: 680px;
+                padding: 28px 26px 30px;
+                border-radius: 30px
+            }
+
+            .question-box {
+                min-height: 190px;
+                padding: 30px 28px
+            }
+
+            .option-btn {
+                padding: 16px 14px;
+                font-size: 1.2rem
+            }
+
+            .next-btn {
+                padding: 14px 26px
+            }
+        }
+
+        /* Móviles grandes / tablets pequeñas en vertical */
+        @media(max-width:700px) {
+            .level-grid {
+                grid-template-columns: 1fr
+            }
+
+            .level-card {
+                padding: 18px 16px
+            }
+        }
+
+        /* Móviles */
+        @media(max-width:560px) {
+            body {
+                align-items: flex-start;
+                padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))
+            }
+
+            .app {
+                border-radius: 24px;
+                padding: 20px 14px 18px
+            }
+
+            .app::before {
+                height: 8px
+            }
+
+            .top-bar {
+                margin: 6px 0 14px;
+                flex-wrap: wrap
+            }
+
+            .badge-title {
+                font-size: .95rem;
+                padding: 6px 12px
+            }
+
+            .icon-btn {
+                padding: 9px 11px;
+                font-size: .85rem;
+                min-height: 40px
+            }
+
+            .hero-emoji {
+                font-size: 3.2rem
+            }
+
+            .subtitle {
+                font-size: .98rem
+            }
+
+            .cats {
+                margin-top: 18px
+            }
+
+            .cat-pill {
+                font-size: .8rem;
+                padding: 5px 10px
+            }
+
+            .hud {
+                padding: 9px 10px;
+                gap: 6px;
+                flex-wrap: wrap;
+                justify-content: center
+            }
+
+            .hud-stat {
+                font-size: .85rem
+            }
+
+            .progress-track {
+                height: 12px;
+                margin-bottom: 14px
+            }
+
+            .prompt-instruction {
+                font-size: .92rem
+            }
+
+            .question-box {
+                padding: 22px 14px 18px;
+                min-height: 150px;
+                border-radius: 20px
+            }
+
+            .question-box::before {
+                left: 10px
+            }
+
+            .question-text {
+                padding-left: 8px;
+                line-height: 1.6
+            }
+
+            .q-title {
+                font-size: 1.05rem
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 10px
+            }
+
+            .option-btn {
+                min-height: 56px;
+                font-size: 1.1rem;
+                padding: 11px 12px
+            }
+
+            /* el botón "Siguiente" queda siempre visible */
+            .feedback-panel.show {
+                position: sticky;
+                bottom: 6px;
+                z-index: 5;
+                box-shadow: 0 8px 24px rgba(20, 10, 60, .25);
+                padding: 12px 14px;
+                gap: 10px
+            }
+
+            .feedback-msg strong {
+                font-size: 1rem
+            }
+
+            .feedback-msg span {
+                font-size: .88rem
+            }
+
+            .next-btn {
+                width: 100%;
+                min-height: 48px
+            }
+
+            .stars-row {
+                font-size: 2.6rem
+            }
+
+            .score-big {
+                font-size: 2.4rem
+            }
+
+            .action-row {
+                flex-direction: column
+            }
+
+            .action-row .next-btn,
+            .action-row .btn-secondary {
+                width: 100%;
+                min-height: 48px
+            }
+
+            .stat-pill {
+                width: 100%
+            }
+
+            .floaters span {
+                font-size: 1.4rem
+            }
+
+            .disc-wrap {
+                padding: 10px 10px
+            }
+
+            .disc-table {
+                font-size: .88rem
+            }
+
+            .disc-table th,
+            .disc-table td {
+                padding: 6px 6px
+            }
+
+            .bar-row {
+                grid-template-columns: 92px 1fr;
+                font-size: .8rem
+            }
+
+            .bar-row span {
+                white-space: nowrap
+            }
+
+            .tl-item {
+                font-size: .9rem
+            }
+        }
+
+        /* Móviles pequeños */
+        @media(max-width:360px) {
+            .app {
+                padding: 18px 10px 14px
+            }
+
+            .badge-title {
+                font-size: .85rem
+            }
+
+            .level-card h2 {
+                font-size: 1.15rem
+            }
+
+            .option-btn {
+                font-size: 1rem
+            }
+
+            .option-btn .ico {
+                font-size: 1.3rem
+            }
+
+            .bar-row {
+                grid-template-columns: 84px 1fr;
+                font-size: .75rem
+            }
+        }
+
+        /* Móviles en horizontal (poca altura) */
+        @media(max-height:480px) and (orientation:landscape) {
+            body {
+                align-items: flex-start
+            }
+
+            .app {
+                padding: 14px 18px
+            }
+
+            .hero {
+                padding: 0
+            }
+
+            .hero-emoji {
+                font-size: 2.2rem
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin: 2px 0
+            }
+
+            .level-grid {
+                margin-top: 12px
+            }
+
+            .cats,
+            .reset-link {
+                margin-top: 10px
+            }
+
+            .question-box {
+                min-height: 110px;
+                padding: 16px 14px;
+                margin-bottom: 12px
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px
+            }
+
+            .option-btn {
+                min-height: 46px;
+                padding: 8px
+            }
+
+            .hud {
+                margin-bottom: 8px
+            }
+
+            .progress-track {
+                margin-bottom: 8px
+            }
+
+            .prompt-instruction {
+                margin-bottom: 6px
+            }
+
+            .feedback-panel.show {
+                position: sticky;
+                bottom: 4px;
+                flex-direction: row;
+                text-align: left;
+                padding: 8px 12px
+            }
+
+            .next-btn {
+                width: auto
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
     </style>
 </head>
 
@@ -898,6 +1384,14 @@
                     </div>
                     <div class="deck-status"><span>Ronda de 8 preguntas</span><span id="l2Remaining"></span></div>
                 </button>
+                <button class="level-card lvl3" onclick="startGame(3)">
+                    <span class="big">🧩</span>
+                    <div><span class="lvl-tag">Nivel 3 · Reto</span>
+                        <h2>Relaciona las columnas</h2>
+                        <p>Une cada tipo de texto con su definición correcta. ¡Sin equivocarte!</p>
+                    </div>
+                    <div class="deck-status"><span>2 tableros de 4 parejas</span><span>Orden nuevo cada vez</span></div>
+                </button>
             </div>
             <div class="cats">
                 <span class="label">Los 8 tipos de texto del juego:</span>
@@ -921,6 +1415,7 @@
             <div id="promptInstruction" class="prompt-instruction"></div>
             <div id="questionBox" class="question-box"></div>
             <div id="optionsGrid" class="options-grid"></div>
+            <div id="matchBoard" class="match-board" style="display:none"></div>
             <div id="feedbackPanel" class="feedback-panel">
                 <div class="feedback-msg"><strong id="feedbackTitle"></strong><span id="feedbackHint"></span></div>
                 <button id="nextBtn" class="next-btn" onclick="nextQuestion()">Siguiente ➜</button>
@@ -1070,6 +1565,7 @@
 
         /* ===== 4. ESTADO Y ANTI-REPETICIÓN ===== */
         const STORAGE_KEYS = { l1: 'detectives_textos_seen_l1_v2', l2: 'detectives_textos_seen_l2_v2' };
+        let errorSet = new Set(), boardErrors = 0, selL = null, selR = null, matchedCount = 0, busy = false;
         let soundEnabled = true, currentLevel = 1, roundQuestions = [], currentIndex = 0,
             score = 0, streak = 0, bestStreak = 0, correctCount = 0, answered = false;
 
@@ -1147,6 +1643,12 @@
                 roundQuestions = drawQuestions(LEVEL1_BANK, STORAGE_KEYS.l1);
                 levelIndicator.textContent = '📘 Nivel 1: Definiciones';
                 promptInstruction.textContent = '¿A qué tipo de texto corresponde esta definición?';
+            } else if (level === 3) {
+                // 8 definiciones completas (una por tipo) repartidas en 2 tableros de 4 parejas
+                const defs = shuffle(LEVEL1_BANK.filter(q => q.id.endsWith('_2')));
+                roundQuestions = [defs.slice(0, 4), defs.slice(4)];
+                errorSet = new Set();
+                levelIndicator.textContent = '🧩 Nivel 3: Relaciona';
             } else {
                 roundQuestions = drawQuestions(LEVEL2_BANK, STORAGE_KEYS.l2);
                 levelIndicator.textContent = '🔎 Nivel 2: Ejemplos';
@@ -1158,13 +1660,17 @@
 
         function updateHud() {
             scoreDisplay.textContent = score;
-            counterDisplay.textContent = `${currentIndex + 1} / ${roundQuestions.length}`;
+            counterDisplay.textContent = `${currentLevel === 3 ? 'Tablero ' : ''}${currentIndex + 1} / ${roundQuestions.length}`;
             if (streak >= 2) { streakBadge.style.display = 'inline-block'; streakBadge.textContent = `🔥 Racha x${streak}`; } else streakBadge.style.display = 'none';
             progressFill.style.width = `${currentIndex / roundQuestions.length * 100}%`;
         }
 
         function renderQuestion() {
             answered = false;
+            const isMatch = currentLevel === 3;
+            questionBox.style.display = optionsGrid.style.display = isMatch ? 'none' : '';
+            matchBoard.style.display = isMatch ? '' : 'none';
+            if (isMatch) { renderBoard(); return; }
             const q = roundQuestions[currentIndex];
             feedbackPanel.className = 'feedback-panel';
             updateHud();
@@ -1187,6 +1693,67 @@
                 b.onclick = () => handleAnswer(k, b);
                 optionsGrid.appendChild(b);
             });
+        }
+
+        /* ---------- NIVEL 3: RELACIONAR COLUMNAS ---------- */
+        function renderBoard() {
+            const pairs = roundQuestions[currentIndex];
+            feedbackPanel.className = 'feedback-panel';
+            updateHud();
+            promptInstruction.textContent = 'Toca un tipo de texto y luego su definición para unirlos.';
+            selL = selR = null; matchedCount = 0; boardErrors = 0; busy = false;
+            const types = shuffle(pairs), defs = shuffle(pairs);
+            matchBoard.innerHTML =
+                `<div class="match-col">${types.map(q => {
+                    const c = CATEGORIES[q.cat];
+                    return `<button class="m-item m-type" data-cat="${q.cat}" data-side="L" style="--c:${c.color}"><span class="ico">${c.icon}</span><span>${c.label}</span></button>`
+                }).join('')}</div>
+     <div class="match-col">${defs.map(q =>
+                    `<button class="m-item m-def" data-cat="${q.cat}" data-side="R"><span>${q.text}</span></button>`).join('')}</div>`;
+            matchBoard.querySelectorAll('.m-item').forEach(b => b.onclick = () => pickMatch(b));
+            if (currentIndex > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function pickMatch(btn) {
+            if (busy || btn.classList.contains('matched')) return;
+            const side = btn.dataset.side;
+            const cur = side === 'L' ? selL : selR;
+            if (cur) cur.classList.remove('sel');
+            if (cur === btn) { side === 'L' ? selL = null : selR = null; return; }   // deseleccionar
+            btn.classList.add('sel');
+            side === 'L' ? selL = btn : selR = btn;
+            playTone(side === 'L' ? 440 : 520, .06, 'sine');
+            if (selL && selR) evaluateMatch();
+        }
+
+        function evaluateMatch() {
+            const L = selL, R = selR;
+            if (L.dataset.cat === R.dataset.cat) {
+                const cat = CATEGORIES[L.dataset.cat];
+                [L, R].forEach(b => { b.classList.remove('sel'); b.classList.add('matched'); b.style.setProperty('--c', cat.color); b.disabled = true; });
+                selL = selR = null; matchedCount++; streak++; bestStreak = Math.max(bestStreak, streak);
+                score += 10 + (streak >= 2 ? 5 : 0);
+                playCorrectSound(); confetti(25);
+                promptInstruction.textContent = '¡Pareja correcta! 🎉';
+                updateHud(); scoreDisplay.textContent = score;
+                if (matchedCount === roundQuestions[currentIndex].length) boardDone();
+            } else {
+                busy = true; streak = 0; boardErrors++; errorSet.add(L.dataset.cat);
+                playWrongSound();
+                promptInstruction.textContent = 'Ups, esa no es. ¡Inténtalo otra vez! 🤔';
+                [L, R].forEach(b => { b.classList.remove('sel'); b.classList.add('bad'); });
+                updateHud();
+                setTimeout(() => { [L, R].forEach(b => b.classList.remove('bad')); selL = selR = null; busy = false; }, 550);
+            }
+        }
+
+        function boardDone() {
+            answered = true;
+            const last = currentIndex === roundQuestions.length - 1;
+            feedbackPanel.className = 'feedback-panel show ok';
+            feedbackTitle.textContent = '¡Tablero completo! 🎉';
+            feedbackHint.textContent = boardErrors === 0 ? '¡Sin ningún error! Eres un gran detective.' : `Tuviste ${boardErrors} ${boardErrors === 1 ? 'error' : 'errores'} en este tablero. ¡Repasa las definiciones!`;
+            nextBtn.textContent = last ? 'Ver resultados 🏆' : 'Siguiente tablero ➜';
         }
 
         function handleAnswer(sel, clicked) {
@@ -1222,7 +1789,8 @@
 
         function finishGame() {
             progressFill.style.width = '100%'; playWinSound();
-            const total = roundQuestions.length, ratio = correctCount / total;
+            if (currentLevel === 3) correctCount = 8 - errorSet.size;   // parejas acertadas a la primera
+            const total = currentLevel === 3 ? 8 : roundQuestions.length, ratio = correctCount / total;
             let n = 1, title = '¡Buen intento!', sub = 'Sigue practicando y te volverás un experto.';
             if (ratio >= .85) { n = 3; title = '¡Detective Maestro!'; sub = '¡Dominas los tipos de texto!'; confetti(160); }
             else if (ratio >= .5) { n = 2; title = '¡Buen trabajo!'; sub = 'Vas muy bien, intenta otra ronda para lograr las 3 estrellas.'; confetti(70); }
